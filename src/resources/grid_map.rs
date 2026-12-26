@@ -245,21 +245,21 @@ impl GridMap {
         }
     }
 
-    pub fn iter_cells(&self) -> GridMapCellIterator {
+    pub fn iter_cells(&self) -> GridMapCellIterator<'_> {
         GridMapCellIterator {
             grid_map: self,
             index: 0,
         }
     }
 
-    pub fn iter_points(&self) -> GridMapPointIterator {
+    pub fn iter_points(&self) -> GridMapPointIterator<'_> {
         GridMapPointIterator {
             grid_map: self,
             index: 0,
         }
     }
 
-    pub fn iter_walls(&self, orientation: WallOrientation) -> GridMapWallIterator {
+    pub fn iter_walls(&self, orientation: WallOrientation) -> GridMapWallIterator<'_> {
         GridMapWallIterator {
             grid_map: self,
             index: 0,
