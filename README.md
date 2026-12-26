@@ -1,5 +1,7 @@
 # Mazes
 
+Update: now updated to Bevy v0.20.
+
 This is a learning project for the [Rust language](https://www.rust-lang.org/) and the [Bevy game engine](https://bevyengine.org/).
 
 It implements four of the maze algorithms from the ['Mazes for Programmers' book by James Buck](http://www.mazesforprogrammers.com/), which are all very simple. Those are:
