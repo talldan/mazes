@@ -2,7 +2,6 @@ use crate::components::MazeBuilderOption;
 use crate::resources::{MazeBuilderType, OverlayState, RngSeed};
 use bevy::prelude::*;
 use bevy::ui_widgets::{Activate, ValueChange};
-use fastrand;
 
 pub fn randomise_seed(_: On<Activate>, mut rng_seed: ResMut<RngSeed>) {
     rng_seed.0 = fastrand::u64(..u64::MAX);

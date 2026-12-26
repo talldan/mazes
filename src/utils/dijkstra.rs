@@ -29,17 +29,17 @@ fn get_traversable_neighbours(
         ),
     ];
 
-    return neighbours
+    neighbours
         .into_iter()
         .filter(|(dir, _)| {
             let wall = grid_map.inner_wall_from_cell_pos(from, *dir);
             if let Some(wall) = wall {
                 return removed_walls.contains(&wall);
             }
-            return false;
+            false
         })
         .filter_map(|(_, neighbour)| neighbour)
-        .collect();
+        .collect()
 }
 
 pub fn dijkstra(
@@ -52,9 +52,9 @@ pub fn dijkstra(
     distances.insert(from, distance);
     let mut frontiers = get_traversable_neighbours(from, grid_map, removed_walls);
 
-    while frontiers.len() > 0 {
+    while !frontiers.is_empty() {
         let mut next_frontiers: Vec<IVec2> = vec![];
-        distance = distance + 1;
+        distance += 1;
         frontiers.iter().for_each(|frontier| {
             if !distances.contains_key(frontier) {
                 distances.insert(*frontier, distance);
@@ -65,7 +65,7 @@ pub fn dijkstra(
         frontiers = next_frontiers;
     }
 
-    return distances;
+    distances
 }
 
 pub fn get_path(
@@ -93,9 +93,9 @@ pub fn get_path(
             if let (Some(neighbour_distance), Some(current_distance)) =
                 (neighbour_distance, current_distance)
             {
-                return neighbour_distance < current_distance;
+                neighbour_distance < current_distance
             } else {
-                return false;
+                false
             }
         });
 
@@ -110,14 +110,14 @@ pub fn get_path(
         }
     }
 
-    return breadcrumbs;
+    breadcrumbs
 }
 
 pub fn get_most_distant(distance_map: &HashMap<IVec2, i32>) -> (IVec2, i32) {
     let mut furthest = (IVec2 { x: 0, y: 0 }, 0);
     for item in distance_map {
         if *item.1 > furthest.1 {
-            furthest = (item.0.clone(), item.1.clone());
+            furthest = (*item.0, *item.1);
         }
     }
     furthest

@@ -6,7 +6,7 @@ use fastrand::Rng;
 fn get_random_cell(grid_map: &GridMap, rng: &mut Rng) -> IVec2 {
     let cell_count = grid_map.get_cell_count() as usize;
     let random_start = rng.usize(0..cell_count);
-    return grid_map.index_to_cell_pos(random_start as i32).unwrap();
+    grid_map.index_to_cell_pos(random_start as i32).unwrap()
 }
 
 fn get_random_unvisited_cell(grid_map: &GridMap, visited: &HashSet<IVec2>, rng: &mut Rng) -> IVec2 {
@@ -16,7 +16,7 @@ fn get_random_unvisited_cell(grid_map: &GridMap, visited: &HashSet<IVec2>, rng: 
         cell = get_random_cell(grid_map, rng);
     }
 
-    return cell;
+    cell
 }
 
 pub fn carve_wilson_into_grid_map(grid_map: &GridMap, rng_seed: u64) -> HashSet<Wall> {

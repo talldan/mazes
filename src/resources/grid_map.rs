@@ -82,7 +82,7 @@ impl GridMap {
             _ => return None,
         }
 
-        return self.wall_from_cell_pos(cell_pos, direction);
+        self.wall_from_cell_pos(cell_pos, direction)
     }
 
     pub fn wall_from_cell_index(&self, index: i32, direction: Dir2) -> Option<Wall> {
@@ -188,9 +188,9 @@ impl GridMap {
                 }
             };
 
-            return Some(Wall { from, to });
+            Some(Wall { from, to })
         } else {
-            return None;
+            None
         }
     }
 

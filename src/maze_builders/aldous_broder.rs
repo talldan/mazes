@@ -40,7 +40,7 @@ pub fn carve_aldous_broder_into_grid_map(grid_map: &GridMap, rng_seed: u64) -> H
 
         let num_possible_neighbours = possible_neighbours.len();
         let random_neighbour_index = rng.usize(0..(num_possible_neighbours));
-        let neighbour = possible_neighbours.iter().nth(random_neighbour_index);
+        let neighbour = possible_neighbours.get(random_neighbour_index);
 
         if let Some((Some(neighbour_cell), Some(neighbour_wall))) = neighbour {
             if !visited.contains(neighbour_cell) {

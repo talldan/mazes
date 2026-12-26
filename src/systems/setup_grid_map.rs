@@ -111,7 +111,7 @@ pub fn setup_grid_map(
                 CellContentText,
                 OverlayVisibility(false),
                 Text2d(cell_text),
-                TextColor(cell_text_color.clone()),
+                TextColor(cell_text_color),
                 Transform::from_scale(Vec3 {
                     x: 0.02,
                     y: 0.02,

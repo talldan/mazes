@@ -50,7 +50,7 @@ pub fn setup_hud(
                 @FeathersToggleSwitch
                 on(checkbox_self_update)
                 on(update_overlay_state)
-                @{(overlay_state.0).then(|| bsn! {Checked})}
+                @{(overlay_state.0).then_some(bsn! {Checked})}
                 --
                 @label("Show solution")
             ]
