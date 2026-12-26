@@ -1,34 +1,6 @@
 use crate::resources::MazeBuilderType;
 use bevy::prelude::*;
 
-#[derive(Component)]
-pub enum HudAction {
-    ToggleOverlay,
-    RandomiseSeed,
-    ChangeMazeType(MazeBuilderType),
-    None,
-}
-
-#[derive(Component, Eq, PartialEq, Copy, Clone)]
-pub enum ButtonVariant {
-    Normal,
-    // bool = is_toggle_active
-    Toggle(bool),
-    // bool = is_dropdown_open
-    DropdownOpener(bool),
-    // bool = is_option_active
-    Radio(bool),
-}
-
-#[derive(Component, Eq, PartialEq, Copy, Clone)]
-pub struct Dropdown;
-
-#[derive(Component, Eq, PartialEq, Copy, Clone)]
-pub struct DropdownMenu;
-
-#[derive(Component, Eq, PartialEq, Copy, Clone)]
-pub struct RadioGroup;
-
 #[derive(Component, Eq, PartialEq, Copy, Clone)]
 pub enum WallOrientation {
     Horizontal,
@@ -58,3 +30,6 @@ pub struct CellOverlayBackground;
 
 #[derive(Component)]
 pub struct OverlayVisibility(pub bool);
+
+#[derive(Component, Clone, Copy, Default)]
+pub struct MazeBuilderOption(pub MazeBuilderType);

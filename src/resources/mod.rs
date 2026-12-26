@@ -13,10 +13,11 @@ pub struct RngSeed(pub u64);
 #[derive(Resource)]
 pub struct OverlayState(pub bool);
 
-#[derive(Resource, Copy, Clone)]
+#[derive(Resource, Copy, Clone, PartialEq, Eq, Default)]
 pub enum MazeBuilderType {
     BinaryTree,
     Sidewinder,
+    #[default]
     AldousBroder,
     Wilson,
 }

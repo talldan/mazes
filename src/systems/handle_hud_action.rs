@@ -1,29 +1,27 @@
-use crate::components::*;
-use crate::resources::*;
+use crate::components::MazeBuilderOption;
+use crate::resources::{MazeBuilderType, OverlayState, RngSeed};
 use bevy::prelude::*;
-use bevy::ui_widgets::Activate;
+use bevy::ui_widgets::{Activate, ValueChange};
 use fastrand;
 
-pub fn handle_hud_action(
-    activate: On<Activate>,
-    actions: Query<&HudAction>,
+pub fn randomise_seed(_: On<Activate>, mut rng_seed: ResMut<RngSeed>) {
+    rng_seed.0 = fastrand::u64(..u64::MAX);
+}
+
+pub fn update_overlay_state(
+    value_change: On<ValueChange<bool>>,
     mut overlay_state: ResMut<OverlayState>,
-    mut rng_seed: ResMut<RngSeed>,
+) {
+    overlay_state.0 = value_change.value;
+}
+
+pub fn update_maze_builder_type(
+    value_change: On<ValueChange<Entity>>,
+    options: Query<&MazeBuilderOption>,
     mut maze_builder_type: ResMut<MazeBuilderType>,
 ) {
-    let Ok(hud_action) = actions.get(activate.entity) else {
+    let Ok(option) = options.get(value_change.value) else {
         return;
     };
-    match hud_action {
-        HudAction::ToggleOverlay => {
-            overlay_state.0 = !overlay_state.0;
-        }
-        HudAction::RandomiseSeed => {
-            rng_seed.0 = fastrand::u64(..u64::MAX);
-        }
-        HudAction::ChangeMazeType(new_maze_type) => {
-            *maze_builder_type = *new_maze_type;
-        }
-        HudAction::None => (),
-    }
+    *maze_builder_type = option.0;
 }

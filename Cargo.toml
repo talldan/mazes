@@ -14,5 +14,5 @@ opt-level = 3
 [dependencies]
 # TODO - Remove dynamic_linking before release.
 # https://bevyengine.org/learn/quick-start/getting-started/setup/#dynamic-linking
-bevy = { version = "0.20", features = ["dynamic_linking"] }
+bevy = { version = "0.20", features = ["dynamic_linking", "bevy_feathers"] }
 fastrand = "2.3"

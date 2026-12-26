@@ -1,3 +1,4 @@
+use bevy::feathers::{dark_theme::create_dark_theme, theme::UiTheme, FeathersPlugins};
 use bevy::{platform::collections::HashSet, prelude::*};
 
 mod components;
@@ -21,7 +22,8 @@ where
 
 fn main() {
     App::new()
-        .add_plugins(DefaultPlugins)
+        .add_plugins((DefaultPlugins, FeathersPlugins))
+        .insert_resource(UiTheme(create_dark_theme()))
         .insert_resource(GridMap::new(15, 15))
         .insert_resource(RngSeed(0))
         .insert_resource(MazeBuilderType::AldousBroder)
@@ -40,7 +42,6 @@ fn main() {
         .add_systems(
             Update,
             (
-                update_button_colors,
                 update_maze_resources.run_if(
                     resource_updated::<RngSeed>
                         .or_eager(resource_updated::<MazeBuilderType>)
@@ -51,9 +52,5 @@ fn main() {
                 update_overlay_visibility.run_if(resource_updated::<OverlayState>),
             ),
         )
-        .add_observer(handle_hud_action)
-        .add_observer(update_toggle_button_state)
-        .add_observer(update_dropdown_menu_open_state)
-        .add_observer(update_radio_state)
         .run();
 }
