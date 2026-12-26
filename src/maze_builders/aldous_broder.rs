@@ -1,6 +1,6 @@
 use crate::components::Wall;
 use crate::resources::GridMap;
-use bevy::{prelude::*, utils::HashSet};
+use bevy::{platform::collections::HashSet, prelude::*};
 use fastrand::Rng;
 
 pub fn carve_aldous_broder_into_grid_map(grid_map: &GridMap, rng_seed: u64) -> HashSet<Wall> {

@@ -1,6 +1,6 @@
 use crate::components::Wall;
 use crate::resources::GridMap;
-use bevy::{prelude::*, utils::hashbrown::HashSet};
+use bevy::{platform::collections::HashSet, prelude::*};
 use fastrand::Rng;
 
 fn get_random_cell(grid_map: &GridMap, rng: &mut Rng) -> IVec2 {

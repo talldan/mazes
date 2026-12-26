@@ -1,7 +1,7 @@
 use crate::components::Wall;
 use bevy::{
+    platform::collections::{HashMap, HashSet},
     prelude::*,
-    utils::{HashMap, HashSet},
 };
 mod grid_map;
 

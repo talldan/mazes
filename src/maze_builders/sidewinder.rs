@@ -1,7 +1,7 @@
 use super::get_direction_from_coinflip;
 use crate::components::Wall;
 use crate::resources::GridMap;
-use bevy::{prelude::*, utils::HashSet};
+use bevy::{platform::collections::HashSet, prelude::*};
 use fastrand::Rng;
 
 pub fn carve_sidewinder_into_grid_map(grid_map: &GridMap, rng_seed: u64) -> HashSet<Wall> {

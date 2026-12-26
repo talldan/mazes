@@ -1,6 +1,9 @@
 use crate::components::*;
 use crate::resources::*;
+use bevy::picking::hover::Hovered;
 use bevy::prelude::*;
+use bevy::ui::Pressed;
+use bevy::ui_widgets::{Activate, Button};
 
 const NORMAL_BUTTON: Color = Color::srgb(0.15, 0.15, 0.15);
 const HOVERED_BUTTON: Color = Color::srgb(0.25, 0.25, 0.25);
@@ -74,7 +77,7 @@ pub fn setup_hud(
 }
 
 pub fn make_hud_button(
-    builder: &mut ChildBuilder,
+    builder: &mut ChildSpawnerCommands<'_>,
     variant: ButtonVariant,
     action: HudAction,
     text: String,
@@ -88,13 +91,14 @@ pub fn make_hud_button(
     };
 
     let button_text_font = TextFont {
-        font_size: 16.0,
+        font_size: FontSize::Px(16.0),
         ..default()
     };
 
     builder
         .spawn((
             Button,
+            Hovered::default(),
             button_node,
             BackgroundColor(NORMAL_BUTTON),
             variant,
@@ -107,7 +111,7 @@ pub fn make_hud_button(
 }
 
 fn make_dropdown(
-    builder: &mut ChildBuilder,
+    builder: &mut ChildSpawnerCommands<'_>,
     options: Vec<(String, HudAction)>,
     active_option: String,
     label: String,
@@ -175,141 +179,120 @@ fn make_dropdown(
 // query to only Changed<Interaction>.
 pub fn update_button_colors(
     mut interaction_query: Query<
-        (&Interaction, &ButtonVariant, &mut BackgroundColor),
+        (&Hovered, Has<Pressed>, &ButtonVariant, &mut BackgroundColor),
         With<Button>,
     >,
 ) {
-    for (interaction, button_variant, mut background_color) in &mut interaction_query {
-        *background_color = match *interaction {
-            Interaction::Pressed => match *button_variant {
-                ButtonVariant::Normal => HOVERED_BUTTON.into(),
+    for (hovered, pressed, button_variant, mut background_color) in &mut interaction_query {
+        *background_color = if pressed {
+            match *button_variant {
+                ButtonVariant::Normal => HOVERED_BUTTON,
                 ButtonVariant::Toggle(state)
                 | ButtonVariant::Radio(state)
                 | ButtonVariant::DropdownOpener(state) => {
                     if state {
                         // button is switching from active to inactive.
-                        HOVERED_BUTTON.into()
+                        HOVERED_BUTTON
                     } else {
                         // button is switching from inactive to active.
-                        HOVERED_PRESSED_BUTTON.into()
+                        HOVERED_PRESSED_BUTTON
                     }
                 }
-            },
-            Interaction::Hovered => match *button_variant {
-                ButtonVariant::Normal => HOVERED_BUTTON.into(),
+            }
+        } else if hovered.get() {
+            match *button_variant {
+                ButtonVariant::Normal => HOVERED_BUTTON,
                 ButtonVariant::Toggle(state)
                 | ButtonVariant::Radio(state)
                 | ButtonVariant::DropdownOpener(state) => {
                     if state {
                         // button is active.
-                        HOVERED_PRESSED_BUTTON.into()
+                        HOVERED_PRESSED_BUTTON
                     } else {
                         // button is inactive.
-                        HOVERED_BUTTON.into()
+                        HOVERED_BUTTON
                     }
                 }
-            },
-            Interaction::None => match *button_variant {
-                ButtonVariant::Normal => NORMAL_BUTTON.into(),
+            }
+        } else {
+            match *button_variant {
+                ButtonVariant::Normal => NORMAL_BUTTON,
                 ButtonVariant::Toggle(state)
                 | ButtonVariant::Radio(state)
                 | ButtonVariant::DropdownOpener(state) => {
                     if state {
                         // button is active.
-                        PRESSED_BUTTON.into()
+                        PRESSED_BUTTON
                     } else {
                         // button is inactive.
-                        NORMAL_BUTTON.into()
+                        NORMAL_BUTTON
                     }
                 }
-            },
-        };
+            }
+        }
+        .into();
     }
 }
 
 // This system handles changing all buttons color based on mouse interaction
-pub fn update_toggle_button_state(
-    mut interaction_query: Query<
-        (&Interaction, &mut ButtonVariant),
-        (Changed<Interaction>, With<Button>),
-    >,
-) {
-    for (interaction, mut button_variant) in &mut interaction_query {
-        if let ButtonVariant::Toggle(state) = *button_variant {
-            if *interaction == Interaction::Pressed {
-                // Toggle the state.
-                *button_variant = ButtonVariant::Toggle(!state);
-            }
-        }
+pub fn update_toggle_button_state(activate: On<Activate>, mut buttons: Query<&mut ButtonVariant>) {
+    let Ok(mut button_variant) = buttons.get_mut(activate.entity) else {
+        return;
+    };
+
+    if let ButtonVariant::Toggle(state) = *button_variant {
+        *button_variant = ButtonVariant::Toggle(!state);
     }
 }
 
 // This system handles opening and closing dropdown menus.
 pub fn update_dropdown_menu_open_state(
-    mut interaction_query: Query<
-        (&Interaction, &mut ButtonVariant, &Parent),
-        (Changed<Interaction>, With<Button>),
-    >,
+    activate: On<Activate>,
+    mut buttons: Query<(&mut ButtonVariant, &ChildOf)>,
     dropdown_children_query: Query<&Children, With<Dropdown>>,
     mut dropdown_menu_query: Query<&mut Visibility, With<DropdownMenu>>,
 ) {
-    for (interaction, mut button_variant, parent) in &mut interaction_query {
-        if let ButtonVariant::DropdownOpener(is_open) = *button_variant {
-            if *interaction == Interaction::Pressed {
-                let dropdown_children = dropdown_children_query.get(parent.get()).unwrap();
-                let mut dropdown_menu_visibility =
-                    dropdown_menu_query.get_mut(dropdown_children[1]).unwrap();
+    let Ok((mut button_variant, parent)) = buttons.get_mut(activate.entity) else {
+        return;
+    };
+    let ButtonVariant::DropdownOpener(is_open) = *button_variant else {
+        return;
+    };
+    let Ok(dropdown_children) = dropdown_children_query.get(parent.parent()) else {
+        return;
+    };
+    let Ok(mut dropdown_menu_visibility) = dropdown_menu_query.get_mut(dropdown_children[1]) else {
+        return;
+    };
 
-                // The `is_open` logic is reversed here, as the state hasn't changed
-                // yet after the button press. That happens below.
-                *dropdown_menu_visibility = if !is_open {
-                    Visibility::Visible
-                } else {
-                    Visibility::Hidden
-                };
-
-                // Toggle the button state.
-                *button_variant = ButtonVariant::DropdownOpener(!is_open);
-            }
-        }
-    }
+    *dropdown_menu_visibility = if is_open {
+        Visibility::Hidden
+    } else {
+        Visibility::Visible
+    };
+    *button_variant = ButtonVariant::DropdownOpener(!is_open);
 }
 
 // This system handles toggling radio buttons.
 pub fn update_radio_state(
-    mut interaction_query: Query<(&Interaction, &mut ButtonVariant, &Parent), With<Button>>,
+    activate: On<Activate>,
+    mut buttons: Query<(&mut ButtonVariant, &ChildOf)>,
     radio_group_query: Query<&Children, With<RadioGroup>>,
 ) {
-    // Find a currently unpressed radio button that has been pressed.
-    let pressed_radio_button = interaction_query
-        .iter()
-        .find(|(interaction, button_variant, _)| {
-            **interaction == Interaction::Pressed && **button_variant == ButtonVariant::Radio(false)
-        });
-
-    // If there isn't one, return early, there's nothing to do.
-    if None == pressed_radio_button {
+    let Ok((_, parent)) = buttons.get(activate.entity) else {
         return;
-    }
+    };
+    let radio_group_entity = parent.parent();
 
-    // Get the parent entity of the pressed button, this will be a RadioGroup.
-    let (_, _, parent) = pressed_radio_button.unwrap();
-    // Get the children of the radio group, each will be a 'ButtonVariant::Radio.
-    let radio_group_children = radio_group_query.get(parent.get());
+    let Ok(radio_buttons) = radio_group_query.get(radio_group_entity) else {
+        return;
+    };
 
-    // Loop through each button in the group and modify its state.
-    // If the button was pressed, set it to active and set all others to inactive.
-    if let Ok(radio_buttons) = radio_group_children {
-        radio_buttons.iter().for_each(|button_entity| {
-            let button = interaction_query.get_mut(*button_entity);
-
-            if let Ok((interaction, mut button_variant, _)) = button {
-                *button_variant = if *interaction == Interaction::Pressed {
-                    ButtonVariant::Radio(true)
-                } else {
-                    ButtonVariant::Radio(false)
-                }
+    for button_entity in radio_buttons.iter() {
+        if let Ok((mut button_variant, _)) = buttons.get_mut(button_entity) {
+            if matches!(*button_variant, ButtonVariant::Radio(_)) {
+                *button_variant = ButtonVariant::Radio(button_entity == activate.entity)
             }
-        })
+        }
     }
 }

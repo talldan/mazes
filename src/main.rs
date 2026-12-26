@@ -1,4 +1,4 @@
-use bevy::{prelude::*, utils::HashSet};
+use bevy::{platform::collections::HashSet, prelude::*};
 
 mod components;
 mod maze_builders;
@@ -40,23 +40,20 @@ fn main() {
         .add_systems(
             Update,
             (
-                (
-                    // UI update systems.
-                    update_button_colors,
-                    update_toggle_button_state,
-                    update_dropdown_menu_open_state,
-                    update_radio_state,
-                ),
-                handle_hud_action,
+                update_button_colors,
                 update_maze_resources.run_if(
                     resource_updated::<RngSeed>
-                        .or(resource_updated::<MazeBuilderType>)
-                        .or(resource_updated::<GridMap>),
+                        .or_eager(resource_updated::<MazeBuilderType>)
+                        .or_eager(resource_updated::<GridMap>),
                 ),
                 (update_cell_content, update_wall_visibility)
                     .run_if(resource_updated::<RemovedWalls>),
                 update_overlay_visibility.run_if(resource_updated::<OverlayState>),
             ),
         )
+        .add_observer(handle_hud_action)
+        .add_observer(update_toggle_button_state)
+        .add_observer(update_dropdown_menu_open_state)
+        .add_observer(update_radio_state)
         .run();
 }

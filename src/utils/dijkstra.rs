@@ -1,8 +1,8 @@
 use crate::components::Wall;
 use crate::resources::GridMap;
 use bevy::{
+    platform::collections::{HashMap, HashSet},
     prelude::*,
-    utils::{HashMap, HashSet},
 };
 
 fn get_traversable_neighbours(

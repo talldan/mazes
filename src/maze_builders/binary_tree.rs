@@ -1,7 +1,7 @@
 use super::get_direction_from_coinflip;
 use crate::components::Wall;
 use crate::resources::GridMap;
-use bevy::utils::HashSet;
+use bevy::platform::collections::HashSet;
 use fastrand::Rng;
 
 pub fn carve_binary_tree_into_grid_map(grid_map: &GridMap, rng_seed: u64) -> HashSet<Wall> {

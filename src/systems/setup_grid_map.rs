@@ -18,7 +18,9 @@ pub fn setup_grid_map(
     mut materials: ResMut<Assets<ColorMaterial>>,
     windows: Query<&mut Window>,
 ) {
-    let window = windows.single();
+    let Ok(window) = windows.single() else {
+        return;
+    };
     let window_width = window.resolution.width();
     let window_height = window.resolution.height();
     let available_space = Vec2 {
